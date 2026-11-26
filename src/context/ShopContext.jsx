@@ -511,9 +511,11 @@ const ShopContextProvider = (props) => {
       setProducts(normalized);
       setProductsError("");
       setProductsLoaded(true);
+      return true;
     } catch (error) {
       console.error("Failed to fetch products", error);
       setProductsError("Failed to load products. Please try again later.");
+      return false;
     } finally {
       setProductsLoading(false);
     }

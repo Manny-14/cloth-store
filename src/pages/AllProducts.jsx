@@ -108,6 +108,13 @@ const AllProducts = () => {
     setOpenEditProduct(false);
     setEditProductData(null);
   };
+
+  const refreshAfterSave = async () => {
+    if (!(await refreshProducts())) {
+      toast.warn("Product saved. The list could not refresh. Reload to see the latest products.");
+    }
+  };
+
   return (
   <div className="min-h-[85vh] px-2 py-4 sm:p-4 relative transition-colors duration-300">
       {/* Static header and controls */}
@@ -118,13 +125,16 @@ const AllProducts = () => {
       </div>
 
       {openUploadProduct && (
-        <UploadProduct closeUploadProduct={closeUploadProduct} />
+        <UploadProduct
+          closeUploadProduct={closeUploadProduct}
+          onProductSaved={refreshAfterSave}
+        />
       )}
       {openEditProduct && editProductData && (
         <EditProduct
           product={editProductData}
           closeEditProduct={closeEditProduct}
-          onProductUpdated={refreshProducts}
+          onProductSaved={refreshAfterSave}
         />
       )}
 

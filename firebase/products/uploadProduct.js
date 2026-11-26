@@ -28,13 +28,19 @@ export async function uploadProduct(productData) {
 
         await setDoc(newProductRef, productWithStripe);
 
-        await ensureStripePriceForProduct({
-            productId: newProductRef.id,
-            productData: productWithStripe,
-            authToken: await auth.currentUser?.getIdToken(),
-        });
+        // The product is already saved with its Stripe IDs.
+        try {
+            await ensureStripePriceForProduct({
+                productId: newProductRef.id,
+                productData: productWithStripe,
+                authToken: await auth.currentUser?.getIdToken(),
+            });
+        } catch (error) {
+            console.warn("Product saved, but follow-up Stripe sync failed:", error);
+            return { id: newProductRef.id, stripeSyncFailed: true };
+        }
 
-        return newProductRef.id;
+        return { id: newProductRef.id, stripeSyncFailed: false };
     } catch (error) {
         console.error("Error uploading product:", error);
         throw error;
